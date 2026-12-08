@@ -1,4 +1,5 @@
 const STORAGE_KEY = "personalHealthTracker";
+
 let selectedDate = getTodayKey();
 let waterChart;
 let stepsChart;
@@ -18,6 +19,15 @@ function initialize() {
     dateInput.value = selectedDate;
     dateInput.max = getTodayKey();
 
+    const todayLabel = document.querySelector("#todayLabel");
+    if (todayLabel) {
+        todayLabel.textContent = new Intl.DateTimeFormat(undefined, {
+            weekday: "short",
+            month: "short",
+            day: "numeric"
+        }).format(new Date());
+    }
+
     bindEvents();
     loadSelectedDate();
     renderWeeklyCharts();
@@ -27,7 +37,6 @@ function bindEvents() {
     document.querySelector("#trackingDate")
         .addEventListener("change", event => {
             if (!event.target.value) return;
-
             selectedDate = event.target.value;
             loadSelectedDate();
             renderWeeklyCharts();
@@ -70,10 +79,7 @@ function getStore() {
         if (!saved || typeof saved !== "object") return structuredClone(defaultStore);
 
         return {
-            settings: {
-                ...defaultStore.settings,
-                ...(saved.settings || {})
-            },
+            settings: { ...defaultStore.settings, ...(saved.settings || {}) },
             entries: saved.entries || {}
         };
     } catch {
@@ -101,11 +107,7 @@ function getEntry(date = selectedDate) {
 
 function updateEntry(updates) {
     const store = getStore();
-    store.entries[selectedDate] = {
-        ...getEntry(),
-        ...updates
-    };
-
+    store.entries[selectedDate] = { ...getEntry(), ...updates };
     setStore(store);
     updateSummary();
 }
@@ -115,7 +117,6 @@ function getTodayKey() {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
-
     return `${year}-${month}-${day}`;
 }
 
@@ -137,28 +138,20 @@ function loadSelectedDate() {
     const store = getStore();
     const entry = getEntry();
 
-    document.querySelector("#waterGoal").value =
-        store.settings.waterGoal || defaultStore.settings.waterGoal;
-
-    document.querySelector("#stepGoal").value =
-        store.settings.stepGoal || defaultStore.settings.stepGoal;
+    document.querySelector("#waterGoal").value = store.settings.waterGoal || 8;
+    document.querySelector("#stepGoal").value = store.settings.stepGoal || 10000;
 
     document.querySelector("#waterCount").textContent =
         `${entry.water || 0} ${entry.water === 1 ? "glass" : "glasses"}`;
 
     document.querySelector("#steps").value = entry.steps || "";
     document.querySelector("#mood").value = entry.mood || "";
-    document.querySelector("#sleepHours").value =
-        entry.sleep === null ? "" : entry.sleep;
-
+    document.querySelector("#sleepHours").value = entry.sleep === null ? "" : entry.sleep;
     document.querySelector("#goal").value = entry.goal || "";
     document.querySelector("#height").value = entry.height || "";
     document.querySelector("#weight").value = entry.weight || "";
 
-    if (entry.bmi) {
-        showBMICategory(entry.bmi);
-    }
-
+    if (entry.bmi) showBMICategory(entry.bmi);
     updateSummary();
 }
 
@@ -167,17 +160,13 @@ function updateWater(change) {
     const water = Math.max(0, (entry.water || 0) + change);
 
     updateEntry({ water });
-
     document.querySelector("#waterCount").textContent =
         `${water} ${water === 1 ? "glass" : "glasses"}`;
-
     renderWeeklyCharts();
 }
 
 function resetWater() {
-    if (!window.confirm(`Clear water records for ${formatDate(selectedDate)}?`)) {
-        return;
-    }
+    if (!window.confirm(`Clear water records for ${formatDate(selectedDate)}?`)) return;
 
     updateEntry({ water: 0 });
     document.querySelector("#waterCount").textContent = "0 glasses";
@@ -197,9 +186,7 @@ function saveSettings() {
     const store = getStore();
     store.settings = { waterGoal, stepGoal };
     setStore(store);
-
     updateSummary();
-    renderWeeklyCharts();
 }
 
 function calculateBMI() {
@@ -215,13 +202,7 @@ function calculateBMI() {
     }
 
     const bmi = weight / ((height / 100) ** 2);
-
-    updateEntry({
-        bmi: Number(bmi.toFixed(1)),
-        height,
-        weight
-    });
-
+    updateEntry({ bmi: Number(bmi.toFixed(1)), height, weight });
     showBMICategory(bmi);
 }
 
@@ -230,17 +211,17 @@ function showBMICategory(bmi) {
     let description;
 
     if (bmi < 18.5) {
-        category = "Underweight";
-        description = "Below the standard healthy range.";
+        category = "Below standard range";
+        description = "This result is below the general reference range.";
     } else if (bmi < 25) {
-        category = "Healthy range";
-        description = "Within the standard healthy range.";
+        category = "Standard range";
+        description = "This result is within the general reference range.";
     } else if (bmi < 30) {
-        category = "Overweight";
-        description = "Above the standard healthy range.";
+        category = "Above standard range";
+        description = "This result is above the general reference range.";
     } else {
-        category = "Obesity range";
-        description = "Well above the standard healthy range.";
+        category = "High standard range";
+        description = "This result is well above the general reference range.";
     }
 
     document.querySelector("#bmiResult").textContent =
@@ -259,9 +240,8 @@ function saveSteps() {
 
     input.value = steps;
     updateEntry({ steps });
-
-    result.textContent =
-        `Saved ${steps.toLocaleString()} steps.`;
+    result.textContent = `Saved ${steps.toLocaleString()} steps.`;
+    renderWeeklyCharts();
 }
 
 function saveMood() {
@@ -275,7 +255,6 @@ function saveMood() {
 
     updateEntry({ mood });
     result.textContent = `Mood saved: ${mood}.`;
-    updateSummary();
 }
 
 function saveSleep() {
@@ -291,10 +270,11 @@ function saveSleep() {
     input.value = sleep;
     updateEntry({ sleep });
 
-    let message = "Sleep recorded.";
-    if (sleep < 6) message = "Below the recommended range.";
-    else if (sleep <= 9) message = "Within the usual adult range.";
-    else message = "Above the usual adult range.";
+    let message = sleep < 6
+        ? "Below the usual adult range."
+        : sleep <= 9
+            ? "Within the usual adult range."
+            : "Above the usual adult range.";
 
     result.textContent = `${sleep} hours — ${message}`;
 }
@@ -305,12 +285,12 @@ function saveGoal() {
     const result = document.querySelector("#goalResult");
 
     if (!goal) {
-        result.textContent = "Enter your goal before saving.";
+        result.textContent = "Enter your intention before saving.";
         return;
     }
 
     updateEntry({ goal });
-    result.textContent = `Goal saved: ${goal}`;
+    result.textContent = `Intention saved: ${goal}`;
 }
 
 function updateSummary() {
@@ -324,9 +304,7 @@ function updateSummary() {
     const waterGoal = store.settings.waterGoal;
     const stepGoal = store.settings.stepGoal;
 
-    document.querySelector("#waterSummary").textContent =
-        `${water} / ${waterGoal}`;
-
+    document.querySelector("#waterSummary").textContent = `${water} / ${waterGoal}`;
     document.querySelector("#stepsSummary").textContent =
         `${steps.toLocaleString()} / ${stepGoal.toLocaleString()}`;
 
@@ -345,12 +323,10 @@ function updateSummary() {
             : sleep < 6
                 ? "Below usual range"
                 : sleep <= 9
-                    ? "Healthy range"
+                    ? "Usual range"
                     : "Above usual range";
 
-    document.querySelector("#moodSummary").textContent =
-        entry.mood ? entry.mood : "—";
-
+    document.querySelector("#moodSummary").textContent = entry.mood || "—";
     document.querySelector("#moodDateStatus").textContent =
         entry.mood ? "Recorded" : "Not recorded";
 }
@@ -359,7 +335,6 @@ function clampNumber(value, minimum, maximum, fallback) {
     if (value === "" || value === null) return fallback;
 
     const number = Number(value);
-
     if (!Number.isFinite(number)) return fallback;
     if (number < minimum || number > maximum) return fallback;
 
@@ -380,10 +355,7 @@ function getRecentDates() {
         const date = new Date(baseDate);
         date.setDate(baseDate.getDate() - index);
 
-        const key =
-            `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}` +
-            `-${String(date.getDate()).padStart(2, "0")}`;
-
+        const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
         dates.push(key);
     }
 
@@ -396,19 +368,12 @@ function renderWeeklyCharts() {
     const store = getStore();
     const dates = getRecentDates();
 
-    const labels = dates.map(key =>
-        dateFromKey(key).toLocaleDateString(undefined, {
-            weekday: "short"
-        })
-    );
+    const labels = dates.map(key => dateFromKey(key).toLocaleDateString(undefined, {
+        weekday: "short"
+    }));
 
-    const waterValues = dates.map(key =>
-        store.entries[key]?.water || 0
-    );
-
-    const stepValues = dates.map(key =>
-        store.entries[key]?.steps || 0
-    );
+    const waterValues = dates.map(key => store.entries[key]?.water || 0);
+    const stepValues = dates.map(key => store.entries[key]?.steps || 0);
 
     if (waterChart) waterChart.destroy();
     if (stepsChart) stepsChart.destroy();
@@ -416,25 +381,16 @@ function renderWeeklyCharts() {
     const commonOptions = {
         responsive: true,
         maintainAspectRatio: true,
-        plugins: {
-            legend: {
-                display: false
-            }
-        },
+        plugins: { legend: { display: false } },
         scales: {
             y: {
                 beginAtZero: true,
-                ticks: {
-                    precision: 0
-                },
-                grid: {
-                    color: "#edf1f7"
-                }
+                ticks: { precision: 0, color: "#77758A" },
+                grid: { color: "#EDEBF4" }
             },
             x: {
-                grid: {
-                    display: false
-                }
+                ticks: { color: "#77758A" },
+                grid: { display: false }
             }
         }
     };
@@ -446,7 +402,7 @@ function renderWeeklyCharts() {
             datasets: [{
                 label: "Glasses",
                 data: waterValues,
-                backgroundColor: "#60a5fa",
+                backgroundColor: "#B1A9DA",
                 borderRadius: 8
             }]
         },
@@ -460,11 +416,13 @@ function renderWeeklyCharts() {
             datasets: [{
                 label: "Steps",
                 data: stepValues,
-                borderColor: "#2563eb",
-                backgroundColor: "rgba(37, 99, 235, 0.12)",
+                borderColor: "#A68A36",
+                backgroundColor: "rgba(255, 237, 168, 0.62)",
                 borderWidth: 3,
                 pointRadius: 4,
-                pointHoverRadius: 6,
+                pointBackgroundColor: "#75699E",
+                pointBorderColor: "#FFFFFF",
+                pointBorderWidth: 2,
                 fill: true,
                 tension: 0.35
             }]
