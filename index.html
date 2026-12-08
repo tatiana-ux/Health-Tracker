@@ -4,92 +4,126 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Health Tracker</title>
+
     <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-    <div class="container">
+<div class="container">
 
-        <header>
-            <h1>🏥 Personal Health Tracker</h1>
-            <p>Track your daily health goals and habits.</p>
-        </header>
+    <header>
+        <h1>🏥 Personal Health Tracker</h1>
+        <p>Track your health and wellness daily.</p>
+    </header>
 
-        <!-- BMI Calculator -->
-        <section class="card">
-            <h2>📏 BMI Calculator</h2>
+    <!-- BMI Calculator -->
+    <section class="card">
+        <h2>📏 BMI Calculator</h2>
 
-            <input type="number" id="height" placeholder="Height (cm)">
-            <input type="number" id="weight" placeholder="Weight (kg)">
+        <input type="number" id="height" placeholder="Height (cm)">
+        <input type="number" id="weight" placeholder="Weight (kg)">
 
-            <button onclick="calculateBMI()">Calculate BMI</button>
+        <button onclick="calculateBMI()">
+            Calculate BMI
+        </button>
 
-            <p id="bmiResult"></p>
-        </section>
+        <p id="bmiResult"></p>
+    </section>
 
-        <!-- Water Tracker -->
-        <section class="card">
-            <h2>💧 Water Intake Tracker</h2>
+    <!-- Water Tracker -->
+    <section class="card">
+        <h2>💧 Water Intake Tracker</h2>
 
-            <button onclick="addWater()">+1 Glass</button>
-            <button onclick="resetWater()">Reset</button>
+        <button onclick="addWater()">
+            +1 Glass
+        </button>
 
-            <p id="waterCount">0 Glasses</p>
-        </section>
+        <button onclick="resetWater()">
+            Reset
+        </button>
 
-        <!-- Steps Tracker -->
-        <section class="card">
-            <h2>🚶 Daily Steps</h2>
+        <p id="waterCount">0 Glasses</p>
+    </section>
 
-            <input type="number" id="steps" placeholder="Enter today's steps">
+    <!-- Steps -->
+    <section class="card">
+        <h2>🚶 Daily Steps</h2>
 
-            <button onclick="saveSteps()">Save Steps</button>
+        <input
+            type="number"
+            id="steps"
+            placeholder="Enter today's steps">
 
-            <p id="stepsResult"></p>
-        </section>
+        <button onclick="saveSteps()">
+            Save Steps
+        </button>
 
-        <!-- Mood Tracker -->
-        <section class="card">
-            <h2>😊 Mood Tracker</h2>
+        <p id="stepsResult"></p>
+    </section>
 
-            <select id="mood">
-                <option>😀 Happy</option>
-                <option>🙂 Good</option>
-                <option>😐 Okay</option>
-                <option>😔 Sad</option>
-                <option>😭 Stressed</option>
-            </select>
+    <!-- Mood -->
+    <section class="card">
+        <h2>😊 Mood Tracker</h2>
 
-            <button onclick="saveMood()">Save Mood</button>
+        <select id="mood">
+            <option>😀 Happy</option>
+            <option>🙂 Good</option>
+            <option>😐 Okay</option>
+            <option>😔 Sad</option>
+            <option>😭 Stressed</option>
+        </select>
 
-            <p id="moodResult"></p>
-        </section>
+        <button onclick="saveMood()">
+            Save Mood
+        </button>
 
-        <!-- Sleep Tracker -->
-        <section class="card">
-            <h2>😴 Sleep Tracker</h2>
+        <p id="moodResult"></p>
+    </section>
 
-            <input type="number" id="sleepHours" placeholder="Hours slept">
+    <!-- Sleep -->
+    <section class="card">
+        <h2>😴 Sleep Tracker</h2>
 
-            <button onclick="saveSleep()">Save Sleep</button>
+        <input
+            type="number"
+            id="sleepHours"
+            placeholder="Hours slept">
 
-            <p id="sleepResult"></p>
-        </section>
+        <button onclick="saveSleep()">
+            Save Sleep
+        </button>
 
-        <!-- Daily Goal -->
-        <section class="card">
-            <h2>🎯 Daily Health Goal</h2>
+        <p id="sleepResult"></p>
+    </section>
 
-            <input type="text" id="goal" placeholder="Enter your goal">
+    <!-- Goal -->
+    <section class="card">
+        <h2>🎯 Daily Goal</h2>
 
-            <button onclick="saveGoal()">Save Goal</button>
+        <input
+            type="text"
+            id="goal"
+            placeholder="Enter your goal">
 
-            <p id="goalResult"></p>
-        </section>
+        <button onclick="saveGoal()">
+            Save Goal
+        </button>
 
-    </div>
+        <p id="goalResult"></p>
+    </section>
 
-    <script src="script.js"></script>
+    <!-- Chart -->
+    <section class="card">
+        <h2>📊 Weekly Water Intake</h2>
+
+        <canvas id="waterChart"></canvas>
+    </section>
+
+</div>
+
+<script src="script.js"></script>
 
 </body>
 </html>
