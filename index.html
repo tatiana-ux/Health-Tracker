@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>🏥 Personal Health Tracker</h1>
+            <p>Track your daily health goals and habits.</p>
+        </header>
+
+        <!-- BMI Calculator -->
+        <section class="card">
+            <h2>📏 BMI Calculator</h2>
+
+            <input type="number" id="height" placeholder="Height (cm)">
+            <input type="number" id="weight" placeholder="Weight (kg)">
+
+            <button onclick="calculateBMI()">Calculate BMI</button>
+
+            <p id="bmiResult"></p>
+        </section>
+
+        <!-- Water Tracker -->
+        <section class="card">
+            <h2>💧 Water Intake Tracker</h2>
+
+            <button onclick="addWater()">+1 Glass</button>
+            <button onclick="resetWater()">Reset</button>
+
+            <p id="waterCount">0 Glasses</p>
+        </section>
+
+        <!-- Steps Tracker -->
+        <section class="card">
+            <h2>🚶 Daily Steps</h2>
+
+            <input type="number" id="steps" placeholder="Enter today's steps">
+
+            <button onclick="saveSteps()">Save Steps</button>
+
+            <p id="stepsResult"></p>
+        </section>
+
+        <!-- Mood Tracker -->
+        <section class="card">
+            <h2>😊 Mood Tracker</h2>
+
+            <select id="mood">
+                <option>😀 Happy</option>
+                <option>🙂 Good</option>
+                <option>😐 Okay</option>
+                <option>😔 Sad</option>
+                <option>😭 Stressed</option>
+            </select>
+
+            <button onclick="saveMood()">Save Mood</button>
+
+            <p id="moodResult"></p>
+        </section>
+
+        <!-- Sleep Tracker -->
+        <section class="card">
+            <h2>😴 Sleep Tracker</h2>
+
+            <input type="number" id="sleepHours" placeholder="Hours slept">
+
+            <button onclick="saveSleep()">Save Sleep</button>
+
+            <p id="sleepResult"></p>
+        </section>
+
+        <!-- Daily Goal -->
+        <section class="card">
+            <h2>🎯 Daily Health Goal</h2>
+
+            <input type="text" id="goal" placeholder="Enter your goal">
+
+            <button onclick="saveGoal()">Save Goal</button>
+
+            <p id="goalResult"></p>
+        </section>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
